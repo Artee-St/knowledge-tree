@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agent 知识路线 · Wiki</title>
+<style>
+  :root {
+    --bg:#0d1117; --surface:#161b22; --border:#30363d;
+    --text:#c9d1d9; --text-dim:#8b949e; --accent:#58a6ff;
+    --link:#58a6ff; --code-bg:#1c2128; --tag-bg:#1a2332;
+    --tag-text:#58a6ff; --hover:#1c2128; --active:#1f2937;
+    --dd:#58a6ff; --kimi-dev:#f0883e; --kimi-eval:#3fb950;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{
+    font-family:-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+    background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;display:flex;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar{width:370px;min-width:370px;height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+  .sidebar-header{padding:16px 20px 8px;border-bottom:1px solid var(--border);flex-shrink:0}
+  .sidebar-header h1{font-size:1.05em;font-weight:600;color:#f0f6fc;margin-bottom:2px}
+  .sidebar-header .sub{font-size:.78em;color:var(--text-dim)}
+
+  /* Category tabs */
+  .cat-tabs{display:flex;gap:0;padding:10px 20px 0;flex-shrink:0}
+  .cat-tab{
+    padding:8px 20px;border:none;background:none;color:var(--text-dim);
+    font-size:.88em;font-weight:600;font-family:inherit;cursor:pointer;
+    border-bottom:2px solid transparent;transition:color .15s,border-color .15s;
+  }
+  .cat-tab:hover{color:var(--text)}
+  .cat-tab.active{color:#f0f6fc;border-bottom-color:var(--accent)}
+  .cat-tab.active.dd-tab{border-bottom-color:var(--dd)}
+  .cat-tab.active.kimi-tab{border-bottom-color:var(--kimi-dev)}
+
+  /* Kimi sub tabs */
+  .sub-tabs{display:flex;gap:0;padding:6px 20px 0;flex-shrink:0}
+  .sub-tab{
+    padding:5px 14px;border:1px solid var(--border);background:var(--bg);color:var(--text-dim);
+    font-size:.8em;font-family:inherit;cursor:pointer;
+    transition:color .15s,background .15s,border-color .15s;
+  }
+  .sub-tab:first-child{border-radius:6px 0 0 6px}
+  .sub-tab:last-child{border-radius:0 6px 6px 0}
+  .sub-tab:hover{color:var(--text);background:var(--hover)}
+  .sub-tab.active{color:#f0f6fc;background:var(--active);border-color:var(--kimi-dev)}
+
+  .search-wrap{padding:8px 20px 6px;flex-shrink:0}
+  .search-wrap input{
+    width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:6px;
+    background:var(--bg);color:var(--text);font-size:.83em;font-family:inherit;outline:none;
+  }
+  .search-wrap input:focus{border-color:var(--accent)}
+
+  .tree{flex:1;overflow-y:auto;padding:4px 0 20px}
+  .tree::-webkit-scrollbar{width:5px}
+  .tree::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+  .phase-group{margin-bottom:2px}
+  .phase-toggle{
+    display:flex;align-items:center;gap:8px;width:100%;padding:7px 20px;
+    border:none;background:none;color:#f0f6fc;font-size:.86em;font-weight:600;
+    font-family:inherit;cursor:pointer;text-align:left;
+  }
+  .phase-toggle:hover{background:var(--hover)}
+  .phase-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .phase-arrow{margin-left:auto;font-size:.7em;color:var(--text-dim);transition:transform .15s}
+  .phase-group.collapsed .phase-arrow{transform:rotate(-90deg)}
+  .phase-group.collapsed .phase-items{display:none}
+  .phase-items{padding:0 0 4px}
+
+  .leaf{
+    display:flex;align-items:center;gap:8px;width:100%;padding:5px 20px 5px 44px;
+    border:none;background:none;color:var(--text-dim);font-size:.82em;
+    font-family:inherit;cursor:pointer;text-align:left;transition:color .1s,background .1s;
+  }
+  .leaf:hover{color:var(--text);background:var(--hover)}
+  .leaf.active{color:var(--accent);background:var(--active);border-right:2px solid var(--accent)}
+  .leaf .leaf-dot{width:5px;height:5px;border-radius:50%;background:var(--border);flex-shrink:0}
+  .leaf.active .leaf-dot{background:var(--accent)}
+
+  /* ── MAIN ── */
+  .main{flex:1;height:100vh;overflow-y:auto;padding:40px 48px 60px}
+  .main::-webkit-scrollbar{width:6px}
+  .main::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+  .welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;color:var(--text-dim)}
+  .welcome h2{color:#f0f6fc;margin-bottom:8px;font-size:1.3em}
+  .welcome p{max-width:450px;line-height:1.7}
+
+  .detail{max-width:800px}
+  .detail-header{margin-bottom:28px}
+  .detail-breadcrumb{font-size:.8em;color:var(--text-dim);margin-bottom:6px}
+  .detail-header h2{font-size:1.6em;font-weight:700;color:#f0f6fc;margin-bottom:4px}
+  .detail-header .est{font-size:.82em;color:var(--text-dim)}
+  .detail h3{font-size:1.1em;font-weight:600;color:#f0f6fc;margin:28px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+  .detail h4{font-size:.95em;font-weight:600;color:#e6edf3;margin:18px 0 6px}
+  .detail p{margin:8px 0;color:var(--text-dim)}
+  .detail ul,.detail ol{margin:8px 0 8px 20px;color:var(--text-dim)}
+  .detail li{margin:4px 0}
+  .detail li strong{color:var(--text)}
+  .detail a{color:var(--link);text-decoration:none}
+  .detail a:hover{text-decoration:underline}
+  .detail pre{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:14px 18px;overflow-x:auto;font-size:.82em;line-height:1.55;margin:12px 0;font-family:"Cascadia Code","Fira Code","JetBrains Mono","Consolas",monospace}
+  .detail code{font-family:"Cascadia Code","Fira Code","JetBrains Mono","Consolas",monospace;font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:3px;border:1px solid var(--border)}
+  .detail pre code{background:none;border:none;padding:0;font-size:inherit}
+  .detail table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.88em}
+  .detail th{text-align:left;padding:6px 8px;color:#f0f6fc;border-bottom:1px solid var(--border)}
+  .detail td{padding:6px 8px;border-bottom:1px solid var(--border)}
+
+  .tag-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .tag{font-size:.78em;padding:3px 10px;border-radius:12px;background:var(--tag-bg);color:var(--tag-text)}
+  .step-list{counter-reset:step;list-style:none;margin-left:0!important}
+  .step-list li{counter-increment:step;padding:10px 0 10px 36px;position:relative;border-left:1px solid var(--border);margin-left:10px}
+  .step-list li::before{content:counter(step);position:absolute;left:-14px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.8em;font-weight:600;color:var(--accent)}
+  .check-list{list-style:none;margin-left:4px!important}
+  .check-list li{padding:3px 0}
+  .check-list li::before{content:"☐ ";color:var(--text-dim)}
+
+  @media(max-width:860px){
+    .sidebar{width:100%;min-width:0;height:auto;max-height:40vh}
+    body{flex-direction:column}
+    .main{height:auto;overflow:visible;padding:20px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <h1 id="sidebarTitle">AI Agent 知识路线</h1>
+    <span class="sub" id="sidebarSub">选择分类和知识点查看详细指南</span>
+  </div>
+  <div class="cat-tabs" id="catTabs">
+    <button class="cat-tab dd-tab active" onclick="switchCat('dd')">DD · Agent Intern</button>
+    <button class="cat-tab kimi-tab" onclick="switchCat('kimi')">Kimi</button>
+  </div>
+  <div class="sub-tabs" id="subTabs" style="display:none">
+    <button class="sub-tab active" id="subDev" onclick="switchSub('dev')">Agent Dev Engineer</button>
+    <button class="sub-tab" id="subEval" onclick="switchSub('eval')">Agent Eval (Swarm)</button>
+  </div>
+  <div class="search-wrap"><input placeholder="搜索知识点..." oninput="filterTree(this.value)"></div>
+  <div class="tree" id="tree"></div>
+</nav>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<main class="main" id="main">
+  <div class="welcome" id="welcome">
+    <h2>← 从左侧选择一个知识点</h2>
+    <p>每个节点都包含：概念解释、学习步骤、实践任务、推荐资源。</p>
+  </div>
+  <div class="detail" id="detail" style="display:none"></div>
+</main>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+
+// ── DD Category ──
+const DD_DATA = [
+  { id:"dd-p1-1", phase:1, phaseName:"基础地基", phaseTime:"第 1-2 个月", color:"#58a6ff",
+    title:"Python 工程化", est:"约 2 周",
+    tags:["PEP8","asyncio","FastAPI","pytest"],
+    content:`
+<h3>为什么重要</h3>
+<p>Agent 系统涉及大量异步调用（LLM API、工具执行、多 Agent 通信），<strong>扎实的 Python 功底</strong>直接决定你能否快速实现和调试复杂工作流。</p>
+<h3>学习路径</h3>
+<ol class="step-list">
+  <li><strong>代码规范</strong> — 通读 PEP8，配置 ruff/flake8。掌握类型标注（<code>def foo(x: int) -> str</code>），学会用 <code>mypy</code> 做静态检查。</li>
+  <li><strong>异步编程</strong> — 理解 <code>async/await</code> 和事件循环。Agent 调用 LLM 是 I/O 密集型，用 <code>asyncio.gather()</code> 并行调用多个工具是基本操作。</li>
+  <li><strong>项目结构</strong> — 标准 Python 项目布局（src 目录、pyproject.toml）。参考 LangChain 源码看大型项目组织方式。</li>
+  <li><strong>核心库</strong> — <code>pydantic</code> 做数据校验（Agent 中定义 Tool Schema 必备），<code>httpx</code> 做异步 HTTP，<code>tenacity</code> 做重试逻辑。</li>
+  <li><strong>测试</strong> — <code>pytest</code> + <code>pytest-asyncio</code>，写 Agent 逻辑的单元测试。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>用 FastAPI 搭建一个接收 prompt 并返回 LLM 响应的服务，加上 asyncio 并发控制</li>
+  <li>用 pydantic 定义请求/响应 Schema，写 3 个 pytest 测试用例</li>
+</ul>
+<h3>推荐资源</h3>
+<ul>
+  <li><a href="https://docs.python.org/3/library/asyncio.html" target="_blank">Python 官方 asyncio 文档</a></li>
+  <li><a href="https://fastapi.tiangolo.com/" target="_blank">FastAPI 官方教程</a></li>
+  <li>《Effective Python》第 2 版 — 第 7 章（并发与并行）</li>
+</ul>`},
+
+  { id:"dd-p1-2", phase:1, phaseName:"基础地基", phaseTime:"第 1-2 个月", color:"#58a6ff",
+    title:"PyTorch 实战", est:"约 3 周",
+    tags:["Dataset","Autograd","GPU","wandb"],
+    content:`
+<h3>为什么重要</h3>
+<p>后续 Fine-tuning、论文复现都依赖 PyTorch。你需要<strong>能独立完成从数据加载到模型训练的全流程</strong>。</p>
+<h3>学习路径</h3>
+<ol class="step-list">
+  <li><strong>Tensor 操作</strong> — reshape、索引、广播、设备转移（<code>.to(device)</code>）。</li>
+  <li><strong>Autograd 机制</strong> — 理解计算图、<code>backward()</code>、<code>torch.no_grad()</code>。</li>
+  <li><strong>nn.Module</strong> — 继承 <code>nn.Module</code> 搭建模型，理解 <code>forward()</code>、参数注册、<code>state_dict()</code>。</li>
+  <li><strong>DataLoader</strong> — 自定义 <code>Dataset</code>、<code>collate_fn</code>、多进程加载。</li>
+  <li><strong>训练循环</strong> — optimizer.zero_grad() → loss.backward() → optimizer.step() → scheduler.step()。</li>
+  <li><strong>实验管理</strong> — 用 <code>wandb</code> 或 <code>mlflow</code> 记录超参、loss 曲线、checkpoint。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>从零写一个 Mini-GPT 的 Transformer Block forward</li>
+  <li>在 MNIST 上训练 CNN 达到 99%+ 准确率，用 wandb 记录实验</li>
+</ul>
+<h3>推荐资源</h3>
+<ul>
+  <li><a href="https://pytorch.org/tutorials/" target="_blank">PyTorch 官方教程</a></li>
+  <li>Andrej Karpathy "Neural Networks: Zero to Hero" YouTube 系列</li>
+</ul>`},
+
+  { id:"dd-p1-3", phase:1, phaseName:"基础地基", phaseTime:"第 1-2 个月", color:"#58a6ff",
+    title:"数学基础", est:"持续，重点突破",
+    tags:["线性代数","概率","优化","信息论"],
+    content:`
+<h3>为什么重要</h3>
+<p>面试经常要求手推 Attention 梯度、解释 KL 散度。<strong>核心公式必须能推能讲</strong>。</p>
+<h3>核心公式清单（必须能手推）</h3>
+<ol>
+  <li>Softmax 梯度：∂softmax(x_i)/∂x_j</li>
+  <li>交叉熵损失：L = -Σ y_i log(ŷ_i)</li>
+  <li>Self-Attention：Attention(Q,K,V) = softmax(QK^T/√d_k)V</li>
+  <li>Adam 更新公式</li>
+  <li>KL 散度：KL(P||Q) = Σ P(x) log(P(x)/Q(x))</li>
+</ol>
+<h3>推荐资源</h3>
+<ul>
+  <li>3Blue1Brown《线性代数的本质》</li>
+  <li>《The Matrix Calculus You Need For Deep Learning》(explained.ai)</li>
+</ul>`},
+
+  { id:"dd-p1-4", phase:1, phaseName:"基础地基", phaseTime:"第 1-2 个月", color:"#58a6ff",
+    title:"深度学习基础", est:"约 2 周复习",
+    tags:["CNN","RNN","LSTM","Dropout","BN"],
+    content:`
+<h3>为什么重要</h3>
+<p>理解 CNN/RNN 的演进脉络，才能<strong>真正理解 Attention 为什么 work</strong>。</p>
+<h3>学习路径</h3>
+<ol class="step-list">
+  <li><strong>CNN</strong> — 卷积核、池化、感受野。对比：CNN 局部+平移不变 vs Attention 全局+内容相关。</li>
+  <li><strong>RNN / LSTM / GRU</strong> — 隐状态传递、梯度消失/爆炸。理解 RNN 的序列建模缺陷 → Transformer 如何解决长程依赖。</li>
+  <li><strong>正则化</strong> — Dropout（训练/推理差异）、Batch Norm vs Layer Norm（为什么 Transformer 用 LN）。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>用 PyTorch 实现 LSTM 做文本分类</li>
+  <li>对比 BatchNorm 和 LayerNorm 在序列数据上的表现差异</li>
+</ul>
+<h3>推荐资源</h3>
+<ul><li>Stanford CS231n (CNN) + CS224n (NLP → Transformer)</li></ul>`},
+
+  { id:"dd-p2-1", phase:2, phaseName:"大模型核心", phaseTime:"第 2-3 个月", color:"#f0883e",
+    title:"Transformer 原理", est:"约 3 周 · 最核心",
+    tags:["Self-Attention","MHA","位置编码","KV Cache"],
+    content:`
+<h3>为什么重要</h3>
+<p><strong>整个知识体系的地基。</strong>GPT/LLaMA/ChatGLM 都基于此，面试必考。</p>
+<h3>学习路径</h3>
+<ol class="step-list">
+  <li><strong>Self-Attention 推导</strong> — Q=XW_Q, K=XW_K, V=XW_V。手算一个 2×3 矩阵的 Attention 结果，体会 softmax(QK^T/√d_k) 每步数值。</li>
+  <li><strong>缩放因子 √d_k</strong> — 当 d_k 很大时，QK^T 方差变大 → softmax 趋向 one-hot → 梯度消失。</li>
+  <li><strong>Multi-Head Attention</strong> — 不同头关注不同位置/语义。实现：split → 并行 Attention → concat → W_O。</li>
+  <li><strong>位置编码</strong> — Sinusoidal → 可学习 → RoPE（LLaMA 在用）。理解 RoPE 的相对位置性质。</li>
+  <li><strong>FFN / LayerNorm / Residual</strong> — 完整 Block：x → LN → MHA → +x → LN → FFN → +x。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>从零用 PyTorch 实现 Transformer Block（不用 nn.Transformer）</li>
+  <li>在字符级文本上训练 Mini-GPT，可视化不同 Head 的 Attention 分布</li>
+</ul>
+<h3>推荐资源</h3>
+<ul>
+  <li><a href="https://jalammar.github.io/illustrated-transformer/" target="_blank">The Illustrated Transformer</a></li>
+  <li>Andrej Karpathy "Let's build GPT from scratch" (YouTube, 2h)</li>
+</ul>`},
+
+  { id:"dd-p2-2", phase:2, phaseName:"大模型核心", phaseTime:"第 2-3 个月", color:"#f0883e",
+    title:"主流 LLM 认知", est:"约 1 周",
+    tags:["GPT","LLaMA","ChatGLM","DeepSeek"],
+    content:`
+<h3>为什么重要</h3>
+<p>不同 LLM 的架构差异直接影响 Agent 选型——<strong>用哪个模型做 Planner、哪个做 Tool 调用</strong>。</p>
+<h3>各模型关键差异</h3>
+<table>
+<tr><th>模型</th><th>架构特点</th><th>Agent 适用</th></tr>
+<tr><td>GPT-4 / o1</td><td>闭源，Function Calling 原生支持好</td><td style="color:#3fb950">首选 Planner</td></tr>
+<tr><td>LLaMA 3/4</td><td>RoPE + SwiGLU + RMSNorm，开源可微调</td><td style="color:#3fb950">微调为领域 Agent</td></tr>
+<tr><td>ChatGLM</td><td>prefix LM + 2D RoPE，中文强</td><td style="color:#3fb950">中文场景 Agent</td></tr>
+<tr><td>DeepSeek</td><td>MoE 架构，推理快/便宜</td><td style="color:#3fb950">多 Agent 低成本调用</td></tr>
+</table>
+<h3>推荐资源</h3>
+<ul><li>OpenAI GPT-4 Technical Report / LLaMA 论文 / <a href="https://lilianweng.github.io/posts/2023-01-27-the-transformer-family-v2/" target="_blank">Lilian Weng: Transformer Family V2</a></li></ul>`},
+
+  { id:"dd-p2-3", phase:2, phaseName:"大模型核心", phaseTime:"第 2-3 个月", color:"#f0883e",
+    title:"API 与部署", est:"约 1 周",
+    tags:["OpenAI API","vLLM","Ollama","量化"],
+    content:`
+<h3>为什么重要</h3>
+<p>Agent 系统最终要 run 起来——<strong>能调 API、能本地部署、能优化推理速度</strong>。</p>
+<h3>学习路径</h3>
+<ol class="step-list">
+  <li><strong>OpenAI API</strong> — Chat Completions、system/user/assistant 消息、temperature/top_p、streaming、token 用量。</li>
+  <li><strong>本地部署</strong> — Ollama 拉取 LLaMA/ChatGLM（GGUF 格式）。进阶用 vLLM 做高吞吐推理（PagedAttention）。</li>
+  <li><strong>推理优化</strong> — KV Cache 原理、量化（GPTQ/AWQ/GGUF）、INT8/INT4 精度-速度权衡。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>用 OpenAI streaming API 实现打字机效果输出</li>
+  <li>Ollama 部署 ChatGLM，测试 INT4 量化前后的速度和显存差异</li>
+</ul>`},
+
+  { id:"dd-p3-1", phase:3, phaseName:"Agent 框架", phaseTime:"第 3-4 个月", color:"#3fb950",
+    title:"LangChain", est:"约 2 周",
+    tags:["Chain","Agent","Memory","RAG","LCEL"],
+    content:`
+<h3>为什么重要</h3>
+<p><strong>当前最主流的 Agent 开发框架</strong>，JD 明确要求，是入门 Agent 工程的最佳切入点。</p>
+<h3>学习路径</h3>
+<ol class="step-list">
+  <li><strong>Model I/O</strong> — Prompt Template → LLM → Output Parser 链条。</li>
+  <li><strong>Chain</strong> — LLMChain → SequentialChain → RouterChain，串联多个 LLM 调用。</li>
+  <li><strong>Tool / Function Calling</strong> — 用 <code>@tool</code> 装饰器定义工具，让 LLM 决定何时调用。</li>
+  <li><strong>Memory</strong> — ConversationBufferMemory → SummaryMemory → VectorStoreRetrieverMemory。</li>
+  <li><strong>RAG</strong> — 文档加载 → 文本分割 → Embedding → 向量存储 → 检索（MMR）→ 生成。</li>
+  <li><strong>LCEL</strong> — <code>|</code> 管道符组合 Runnable，<code>RunnableParallel</code> 等。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>搭建 RAG 问答机器人（回答本地 PDF 文档问题）</li>
+  <li>实现带记忆的多轮对话 Agent，对比 LCEL 和传统 Chain 写法</li>
+</ul>
+<h3>推荐资源</h3>
+<ul><li><a href="https://python.langchain.com/docs/" target="_blank">LangChain 官方文档</a> / LangChain "RAG from Scratch" 系列</li></ul>`},
+
+  { id:"dd-p3-2", phase:3, phaseName:"Agent 框架", phaseTime:"第 3-4 个月", color:"#3fb950",
+    title:"AutoGen", est:"约 1.5 周",
+    tags:["Multi-Agent","GroupChat","Code Execution"],
+    content:`
+<h3>为什么重要</h3>
+<p><strong>多 Agent 协作的事实标准框架</strong>，核心价值是让多个 Agent 自动对话完成任务。</p>
+<h3>核心概念</h3>
+<ol class="step-list">
+  <li><strong>ConversableAgent</strong> — 基本 Agent 单元，配置 system_message、llm_config、code_execution。</li>
+  <li><strong>对话模式</strong> — Two-Agent Chat → GroupChat → Nested Chat。</li>
+  <li><strong>代码执行</strong> — Agent 生成 Python 代码 → 沙箱执行 → 拿结果继续对话。杀手级功能。</li>
+  <li><strong>Human-in-the-Loop</strong> — 关键步骤暂停，让人审批后继续。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>搭建双 Agent 辩论系统：正方 + 反方 + 裁判</li>
+  <li>实现代码助手：需求 → 写代码 → 执行 → 检查 → 修复循环</li>
+</ul>
+<h3>推荐资源</h3>
+<ul><li><a href="https://microsoft.github.io/autogen/" target="_blank">AutoGen 官方文档</a> / 论文：AutoGen (2023)</li></ul>`},
+
+  { id:"dd-p3-3", phase:3, phaseName:"Agent 框架", phaseTime:"第 3-4 个月", color:"#3fb950",
+    title:"框架对比与选型", est:"约 3 天",
+    tags:["LangChain","AutoGen","SK","LlamaIndex"],
+    content:`
+<h3>各框架定位</h3>
+<table>
+<tr><th>框架</th><th>最佳场景</th><th>核心理念</th></tr>
+<tr><td>LangChain</td><td>单体 Agent + RAG</td><td>Chain 组合：像搭积木一样组合 LLM 调用</td></tr>
+<tr><td>AutoGen</td><td>多 Agent 协作</td><td>对话驱动：Agent 之间通过聊天完成工作</td></tr>
+<tr><td>LlamaIndex</td><td>数据索引 + RAG</td><td>数据优先：围绕数据结构构建检索增强</td></tr>
+<tr><td>Semantic Kernel</td><td>企业级/.NET 生态</td><td>Plugin 模式：LLM 通过插件调用企业能力</td></tr>
+<tr><td>CrewAI</td><td>角色扮演多 Agent</td><td>角色+任务：定义角色和任务，自动编排</td></tr>
+</table>
+<p><strong>选型建议：</strong>主学 LangChain + AutoGen。面试中说清你为什么选某个框架，比会多少框架更重要。</p>`},
+
+  { id:"dd-p4-1", phase:4, phaseName:"Agent 核心能力", phaseTime:"第 4-5 个月", color:"#d29922",
+    title:"Task Planning 任务规划", est:"约 2 周",
+    tags:["ReAct","Plan-and-Solve","ToT","任务分解"],
+    content:`
+<h3>为什么重要</h3>
+<p>Planning 是 Agent 的<strong>"大脑"</strong>——决定先做什么、后做什么。这是区分"调 API"和"做 Agent"的核心分水岭。</p>
+<h3>核心范式</h3>
+<h4>1. ReAct</h4>
+<pre><code>循环: Thought → Action → Observation → Thought → ... → Answer</code></pre>
+<p>交替进行推理和行动，每一步基于上一步观察。<strong>最基础的 Agent 范式</strong>。</p>
+<h4>2. Plan-and-Solve</h4>
+<p><strong>先出完整计划再执行</strong>，减少中间"反复横跳"，但缺乏动态调整能力。</p>
+<h4>3. Tree of Thoughts</h4>
+<p>探索<strong>多条思路</strong>，用 BFS/DFS 搜索最佳路径。每步生成多个候选 thought，评估后展开最有希望的分支。</p>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>实现 ReAct Agent：查找天气 → 如果下雨推荐室内活动</li>
+  <li>对比 ReAct vs Plan-and-Solve 在同一个任务上的 token 消耗和准确率</li>
+  <li>实现简化版 ToT，解决多步推理数学题</li>
+</ul>
+<h3>推荐资源</h3>
+<ul><li>论文：ReAct (Yao et al., 2022) / Tree of Thoughts (Yao et al., 2023) / Plan-and-Solve (Wang et al., 2023)</li></ul>`},
+
+  { id:"dd-p4-2", phase:4, phaseName:"Agent 核心能力", phaseTime:"第 4-5 个月", color:"#d29922",
+    title:"Memory 记忆机制", est:"约 1.5 周",
+    tags:["短期记忆","向量数据库","Milvus","检索策略"],
+    content:`
+<h3>为什么重要</h3>
+<p>没有记忆的 Agent 每次对话都是"失忆"的。风控场景中，<strong>长期记忆是积累用户行为模式的关键</strong>。</p>
+<h3>记忆分层架构</h3>
+<table>
+<tr><th>层级</th><th>类比</th><th>实现方式</th></tr>
+<tr><td>工作记忆</td><td>当下的注意力</td><td>对话窗口（最近 N 条消息）</td></tr>
+<tr><td>短期记忆</td><td>今天发生的事</td><td>当前会话完整消息 + 摘要</td></tr>
+<tr><td>长期记忆</td><td>知识和经验</td><td>向量数据库 (Milvus/Chroma)</td></tr>
+<tr><td>元记忆</td><td>知道该记住什么</td><td>重要性评分 + 遗忘策略</td></tr>
+</table>
+<h3>学习路径</h3>
+<ol class="step-list">
+  <li><strong>对话窗口管理</strong> — 滑动窗口、token 计数与截断。</li>
+  <li><strong>向量数据库</strong> — Embedding 模型选择（text-embedding-3-small vs bge-large）。Milvus/Chroma 搭建记忆存储。理解 HNSW 算法。</li>
+  <li><strong>检索策略</strong> — 语义检索 vs 时序检索 vs 混合检索。MMR 避免重复。</li>
+  <li><strong>记忆压缩</strong> — 用 LLM 将长对话总结为摘要。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>用 Chroma 搭建长期记忆模块，存储用户偏好</li>
+  <li>实现混合检索：语义相似度 × 0.7 + 时效性 × 0.3</li>
+  <li>设计记忆清理策略：超 30 天且低重要性的自动遗忘</li>
+</ul>`},
+
+  { id:"dd-p4-3", phase:4, phaseName:"Agent 核心能力", phaseTime:"第 4-5 个月", color:"#d29922",
+    title:"Tool / Function Calling", est:"约 1.5 周",
+    tags:["OpenAI Tool Call","Schema","编排","错误处理"],
+    content:`
+<h3>为什么重要</h3>
+<p>LLM 本身只能生成文本，<strong>工具调用让它能影响现实世界</strong>——这是 Agent 区别于 Chatbot 的关键。</p>
+<h3>学习路径</h3>
+<ol class="step-list">
+  <li><strong>Function Call 协议</strong> — 理解 OpenAI tool_choice 机制，设计 JSON Schema。description 要清晰（LLM 靠它选择），parameters 要严格。</li>
+  <li><strong>工具编排</strong> — 并行调用（独立工具）、串行调用（有依赖）、条件调用（根据中间结果决定）。</li>
+  <li><strong>错误处理</strong> — 超时重试、格式校验（LLM JSON 可能不合法）、降级策略。</li>
+  <li><strong>安全</strong> — 沙箱执行（Docker）、权限控制、频率限制。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>设计 5 个工具（搜索、计算、天气、DB 查询、发邮件），用 OpenAI Tool Call 驱动</li>
+  <li>实现自动重试：JSON 解析失败时把错误信息反馈给 LLM 重新生成</li>
+  <li>实现并行工具调用检测：分析依赖关系，独立工具并发执行</li>
+</ul>`},
+
+  { id:"dd-p4-4", phase:4, phaseName:"Agent 核心能力", phaseTime:"第 4-5 个月", color:"#d29922",
+    title:"Self-Reflection 反思机制", est:"约 1 周",
+    tags:["Reflexion","Self-Critique","纠错"],
+    content:`
+<h3>为什么重要</h3>
+<p>没有反思的 Agent 会"一条路走到黑"。<strong>反思机制让 Agent 能从错误中学习</strong>。</p>
+<h3>学习路径</h3>
+<ol class="step-list">
+  <li><strong>Self-Critique</strong> — 让 LLM 审视自己的输出，找出问题并修正。</li>
+  <li><strong>Reflexion 模式</strong> — Actor(执行) → Evaluator(评估) → Self-Reflection(生成口头反思存入记忆) → Actor 下次读取反思作为经验。<strong>关键创新：反思是自然语言形式，可被 LLM 直接理解。</strong></li>
+  <li><strong>反思质量</strong> — 好的反思：具体（"第 3 步忽略了 XX 约束"）、可操作、可泛化。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>实现带 Self-Critique 的代码生成 Agent：生成 → 自检 → 修复</li>
+  <li>在 ReAct Agent 中嵌入 Reflexion：失败任务自动生成反思存入经验库</li>
+</ul>
+<h3>推荐资源</h3>
+<ul><li>论文：Reflexion (Shinn et al., 2023) / Self-Refine (Madaan et al., 2023)</li></ul>`},
+
+  { id:"dd-p5-1", phase:5, phaseName:"前沿技术方向", phaseTime:"第 5-6 个月", color:"#f85149",
+    title:"Prompt Engineering 进阶", est:"约 2 周",
+    tags:["CoT","Self-Consistency","ToT","DSPy"],
+    content:`
+<h3>为什么重要</h3>
+<p>Agent 的 Planning 和反思质量<strong>严重依赖 Prompt 的设计</strong>。CoT/ToT/DSPy 直接决定 Agent 推理深度。</p>
+<h3>技术阶梯</h3>
+<h4>1. CoT</h4><p>Zero-shot: "Let's think step by step." / Few-shot: 给 3 个带推理过程的示例。</p>
+<h4>2. Self-Consistency</h4><p>同一问题问多次（temperature>0），<strong>对多个推理路径投票</strong>，用多样性换准确性。</p>
+<h4>3. DSPy</h4><p>把 Prompt 当成可优化的参数：定义 Signature → 选 Module（CoT/ReAct）→ 优化器自动搜索最佳 Prompt。</p>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>在 GSM8K 上对比：直接回答 vs CoT vs Self-Consistency(采样5次)</li>
+  <li>用 DSPy 自动优化一个分类任务的 Prompt</li>
+</ul>
+<h3>推荐资源</h3>
+<ul><li>论文：CoT (Wei et al., 2022) / Self-Consistency (Wang et al., 2022) / <a href="https://dspy.ai/" target="_blank">DSPy 文档</a> / <a href="https://www.promptingguide.ai/" target="_blank">Prompt Engineering Guide</a></li></ul>`},
+
+  { id:"dd-p5-2", phase:5, phaseName:"前沿技术方向", phaseTime:"第 5-6 个月", color:"#f85149",
+    title:"Fine-tuning 微调", est:"约 2.5 周",
+    tags:["LoRA","QLoRA","指令数据","RLHF","DPO"],
+    content:`
+<h3>为什么重要</h3>
+<p>通用 LLM 在风控垂直领域能力有限。<strong>微调是让 LLM 掌握领域知识的核心手段</strong>。</p>
+<h3>关键概念</h3>
+<ol class="step-list">
+  <li><strong>LoRA 原理</strong> — 在预训练权重旁加"低秩适配器"：W' = W + BA，只训练 BA，参数量减少 1000×。</li>
+  <li><strong>QLoRA</strong> — LoRA + 4-bit 量化，单张 3090 (24GB) 微调 LLaMA-7B。</li>
+  <li><strong>指令微调数据</strong> — 格式：{"instruction":"...","input":"...","output":"..."}。来源：手工 → Self-Instruct → Evol-Instruct。<strong>数据质量 > 数量</strong>。</li>
+  <li><strong>对齐技术</strong> — RLHF（需要 reward model）vs DPO（更简单，直接优化偏好）。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>用 QLoRA 在风控相关 500 条数据上微调 LLaMA-3-8B</li>
+  <li>用 Self-Instruct 自动扩充训练数据到 2000 条</li>
+  <li>对比微调前后模型在风控场景下的准确率</li>
+</ul>
+<h3>推荐资源</h3>
+<ul><li><a href="https://huggingface.co/docs/peft/" target="_blank">HuggingFace PEFT</a> / 论文：LoRA (Hu et al., 2021) / QLoRA (Dettmers et al., 2023) / <a href="https://unsloth.ai/" target="_blank">unsloth.ai</a></li></ul>`},
+
+  { id:"dd-p5-3", phase:5, phaseName:"前沿技术方向", phaseTime:"第 5-6 个月", color:"#f85149",
+    title:"Multi-Agent 多智能体", est:"约 2 周",
+    tags:["角色分工","通信","冲突消解","AutoGen"],
+    content:`
+<h3>为什么重要</h3>
+<p>单个 Agent 能力有限。<strong>多 Agent 协作是解决复杂任务的核心范式</strong>。</p>
+<h3>核心设计维度</h3>
+<h4>1. 角色分工</h4><p>经典：<strong>Planner + Executor + Critic</strong>。MetaGPT 更进一步：PM、架构师、开发、测试。</p>
+<h4>2. 通信拓扑</h4>
+<table>
+<tr><th>拓扑</th><th>特点</th><th>场景</th></tr>
+<tr><td>星型</td><td>中心 Agent 调度</td><td>任务明确</td></tr>
+<tr><td>全连接</td><td>所有 Agent 互相可见</td><td>辩论/头脑风暴</td></tr>
+<tr><td>层级</td><td>逐级上报下发</td><td>大型复杂任务</td></tr>
+<tr><td>动态</td><td>根据任务自动组队</td><td>不确定任务</td></tr>
+</table>
+<h4>3. 冲突消解</h4><p>投票、裁判 Agent、向上汇报、保留分歧多路探索。</p>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>用 AutoGen 搭建 Planner + Executor + Critic 三角色系统</li>
+  <li>实现共享记忆：所有 Agent 读写同一个向量库</li>
+</ul>
+<h3>推荐资源</h3>
+<ul><li>论文：AutoGen / MetaGPT / ChatDev / Generative Agents (Stanford)</li></ul>`},
+
+  { id:"dd-p6-1", phase:6, phaseName:"工程实践与科研", phaseTime:"第 6 个月+", color:"#bc8cff",
+    title:"论文复现", est:"持续",
+    tags:["3-pass","ReAct","ToT","AutoGen"],
+    content:`
+<h3>为什么重要</h3>
+<p>JD 明确要求"复现相关论文"。论文复现能力 = <strong>把学术成果转化为工程方案的能力</strong>。</p>
+<h3>方法论：3-Pass 阅读法</h3>
+<ol>
+  <li><strong>第一遍（5-10min）</strong> — 标题→摘要→结论→图表。判断是否相关。</li>
+  <li><strong>第二遍（30-60min）</strong> — 通读不抠细节，标关键段落。能讲清楚做了什么。</li>
+  <li><strong>第三遍（数小时）</strong> — 精读、手推公式、还原实验、思考改进。</li>
+</ol>
+<h3>复现流程</h3>
+<ol class="step-list">
+  <li>找官方代码（Papers With Code）</li>
+  <li>定位核心算法伪代码，逐行对应代码</li>
+  <li>剥离无关代码，最小可运行版本跑通</li>
+  <li>对比自己跑出来的指标和论文报告的指标</li>
+  <li>写复现笔记：坑、没说清的细节、自己的思考</li>
+</ol>
+<h3>重点论文清单</h3>
+<ol><li>ReAct (Yao et al., 2022)</li><li>Reflexion (Shinn et al., 2023)</li><li>Tree of Thoughts (Yao et al., 2023)</li><li>AutoGen (Wu et al., 2023)</li><li>MetaGPT (Hong et al., 2023)</li><li>Voyager (Wang et al., 2023)</li></ol>`},
+
+  { id:"dd-p6-2", phase:6, phaseName:"工程实践与科研", phaseTime:"第 6 个月+", color:"#bc8cff",
+    title:"风控业务场景", est:"约 2 周",
+    tags:["欺诈检测","实时推理","评测"],
+    content:`
+<h3>为什么重要</h3>
+<p>JD 明确"针对风控场景设计高效的 Agent 工作流"。需要<strong>理解风控业务特点</strong>才能设计合适 Agent。</p>
+<h3>风控 Agent 独特需求</h3>
+<ol class="step-list">
+  <li><strong>低延迟</strong> — 交易风控通常 100ms 内返回决策 → 缓存 + 规则引擎 + LLM 混合架构。</li>
+  <li><strong>高准确率</strong> — 误杀比漏杀更影响体验 → 保守策略 + 人工审核兜底。</li>
+  <li><strong>可解释性</strong> — 监管和用户都需要知道"为什么拦截" → Agent 决策必须输出清晰理由链。</li>
+  <li><strong>数据隐私</strong> — 必须本地化部署，不能用外部 API。</li>
+</ol>
+<h3>Agent 工作流设计（示例）</h3>
+<pre><code>交易请求 → [规则引擎] 快速初筛(10ms)
+  → 通过 → 放行
+  → 可疑 → [特征提取 Agent] → [风险评估 Agent (LLM)]
+  → [决策 Agent] → 拦截/人工审核/放行</code></pre>
+<h3>评测体系</h3>
+<ul><li><strong>业务指标：</strong>准确率、召回率、误报率、AUC</li><li><strong>Agent 指标：</strong>任务完成率、平均步骤数、工具调用成功率</li><li><strong>效率指标：</strong>平均延迟、Token 消耗、成本</li></ul>
+<h3>推荐资源</h3>
+<ul><li>Kaggle IEEE-CIS Fraud Detection / 阿里/蚂蚁风控技术博客</li></ul>`},
+
+  { id:"dd-p6-3", phase:6, phaseName:"工程实践与科研", phaseTime:"第 6 个月+", color:"#bc8cff",
+    title:"软技能", est:"持续积累",
+    tags:["技术写作","分享","竞赛","顶会"],
+    content:`
+<h3>为什么重要</h3>
+<p>JD 提到"撰写技术调研报告与开发文档，参与团队技术分享"。<strong>技术沟通能力是实习生的核心评估维度</strong>。</p>
+<h3>技术文档写作</h3>
+<ol class="step-list">
+  <li><strong>调研报告结构</strong> — 问题背景 → 相关工作（表格对比）→ 方案设计 → 实验 → 结果分析 → 结论。</li>
+  <li><strong>设计文档</strong> — 架构图（必备）、接口定义、数据流、错误处理、监控。</li>
+  <li><strong>写好"为什么"</strong> — 不写"用 Redis"，写"用 Redis，因为 QPS 峰值 10K，需要子毫秒响应"。</li>
+</ol>
+<h3>Kaggle / 竞赛</h3>
+<ol>
+  <li>入门：Titanic + House Prices 熟悉平台</li>
+  <li>NLP 赛道：情感分类、NER</li>
+  <li>LLM 赛道：LMSYS Chatbot Arena 预测</li>
+  <li>风控赛道：IEEE-CIS Fraud Detection</li>
+</ol>
+<h3>顶会跟踪</h3>
+<p>NeurIPS、ICLR、ICML、ACL、EMNLP。关注 "Agent / LLM / Reasoning" 方向。</p>`}
+];
+
+// ── Kimi: Agent Dev Engineer ──
+const KIMI_DEV_DATA = [
+  { id:"kd-p1-1", phase:1, phaseName:"系统内功", phaseTime:"第 1 个月", color:"#f0883e",
+    title:"计算机系统本质", est:"约 3 周",
+    tags:["OS","网络","进程","内存"],
+    content:`
+<h3>为什么重要</h3>
+<p>JD 说"<strong>不要说你会什么编程语言，你应该'可以'会所有语言</strong>"、"能够说出任意软件的任意操作的全链路过程"。这意味着你需要<strong>理解计算机系统的本质，而非背语法</strong>。Agent 运行时涉及进程管理、网络通信、文件系统——这些基础决定你能走多远。</p>
+<h3>学习路径</h3>
+<ol class="step-list">
+  <li><strong>操作系统核心</strong> — 进程/线程模型、虚拟内存（页表、TLB、mmap）、文件系统（inode、VFS）、信号处理。重点：理解 <strong>一个字节从磁盘到 CPU 的完整路径</strong>。</li>
+  <li><strong>网络协议栈</strong> — 从 socket 到 TCP 拥塞控制到 HTTP/2 多路复用。Agent 沙箱需要 gRPC/WebSocket 通信，理解每一层的 overhead。</li>
+  <li><strong>Container 原理</strong> — namespace (PID/NET/MNT/UTS)、cgroup (cpu/memory 限制)、chroot/pivot_root、UnionFS (overlay2)。<strong>Docker 不是魔法</strong>——手写一个最简容器（50 行 shell + 50 行 C）。</li>
+  <li><strong>eBPF 入门</strong> — 理解内核态可编程性，这是 Agent 沙箱监控和安全的底层技术。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>用 strace 追踪一次 HTTP 请求的全系统调用链路</li>
+  <li>用 unshare 命令手动创建一个容器（namespace + cgroup）</li>
+  <li>阅读 Docker 源码的 <code>runc/libcontainer</code> 部分</li>
+</ul>
+<h3>推荐资源</h3>
+<ul>
+  <li>《Computer Systems: A Programmer's Perspective》(CS:APP) — 第 8-12 章</li>
+  <li>《TCP/IP Illustrated》Volume 1 — 第 12-17 章（TCP 细节）</li>
+  <li><a href="https://github.com/opencontainers/runc" target="_blank">runc 源码</a></li>
+</ul>`},
+
+  { id:"kd-p1-2", phase:1, phaseName:"系统内功", phaseTime:"第 1 个月", color:"#f0883e",
+    title:"Python 深度", est:"约 2 周",
+    tags:["GIL","asyncio","C Extension","内存"],
+    content:`
+<h3>为什么重要</h3>
+<p>JD 加分项："<strong>精通 Python、TypeScript 或 Rust 中的有趣细节</strong>"。不是"会用"，而是理解语言内部的精妙设计。</p>
+<h3>Python 深度清单</h3>
+<ol class="step-list">
+  <li><strong>GIL 的本质</strong> — 为什么存在？什么时候是瓶颈？怎么绕过（multiprocessing / sub-interpreter / C extension 释放 GIL）？</li>
+  <li><strong>asyncio 事件循环</strong> — 从 <code>select/epoll</code> 到 <code>uvloop</code>（libuv）。理解 Task/Future/coroutine 的关系。手写一个最简事件循环。</li>
+  <li><strong>内存管理</strong> — 引用计数 + 循环检测 GC、小整数池、intern 字符串、<code>__slots__</code> 的内存优化。用 <code>tracemalloc</code> 和 <code>objgraph</code> 排查内存泄漏。</li>
+  <li><strong>C Extension</strong> — 用 <code>pyo3</code> (Rust) 或 <code>Cython</code> 写 Python 扩展。理解 CPython 的 <code>PyObject</code> 结构。</li>
+  <li><strong>Type Hints 高级</strong> — <code>Protocol</code>、<code>Generic</code>、<code>TypeVar</code>、<code>overload</code>。让类型系统帮你写代码。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>手写一个最简 asyncio 事件循环（支持 sleep + 网络 I/O）</li>
+  <li>用 py-spy 分析一个 FastAPI 服务的 CPU profile</li>
+  <li>写一个 Rust pyo3 扩展，暴露给 Python 调用</li>
+</ul>
+<h3>推荐资源</h3>
+<ul>
+  <li><a href="https://www.youtube.com/@anthonywritescode" target="_blank">Anthony Explains (YouTube)</a> — Python 内部机制</li>
+  <li>《CPython Internals》</li>
+  <li><a href="https://pyo3.rs/" target="_blank">pyo3 文档</a></li>
+</ul>`},
+
+  { id:"kd-p1-3", phase:1, phaseName:"系统内功", phaseTime:"第 1 个月", color:"#f0883e",
+    title:"TypeScript / Rust 入门", est:"各 1 周",
+    tags:["Type System","Ownership","WASM"],
+    content:`
+<h3>为什么重要</h3>
+<p>Agent SDK 往往跨语言（Python + TS + Rust）。每个语言教你一种新的思维方式：TS 教类型体操，Rust 教资源管理。</p>
+<h3>TypeScript 重点</h3>
+<ol>
+  <li><strong>类型系统</strong> — union/intersection/literal types、conditional types、<code>infer</code>、template literal types。</li>
+  <li><strong>类型驱动开发</strong> — 先写类型，再写实现。体会"类型即文档"。</li>
+  <li><strong>异步模型</strong> — Promise/async-await vs Python asyncio 的异同（单线程事件循环 vs 真正的并发）。</li>
+</ol>
+<h3>Rust 重点</h3>
+<ol>
+  <li><strong>所有权与借用</strong> — 理解为什么 Rust 不需要 GC。这是系统编程最核心的思维转变。</li>
+  <li><strong>错误处理</strong> — <code>Result&lt;T,E&gt;</code> / <code>Option&lt;T&gt;</code> / <code>?</code> 操作符。对比 Python 的异常机制。</li>
+  <li><strong>并发模型</strong> — <code>Send + Sync</code> trait、<code>tokio</code> 异步运行时。</li>
+</ol>
+<h3>推荐资源</h3>
+<ul>
+  <li><a href="https://www.typescriptlang.org/docs/" target="_blank">TypeScript 官方 Handbook</a></li>
+  <li><a href="https://doc.rust-lang.org/book/" target="_blank">The Rust Book</a></li>
+  <li><a href="https://fasterthanli.me/" target="_blank">fasterthanlime 博客</a></li>
+</ul>`},
+
+  { id:"kd-p2-1", phase:2, phaseName:"CLI 与工具链", phaseTime:"第 2 个月", color:"#d29922",
+    title:"CLI 框架设计", est:"约 2 周",
+    tags:["CLI","TUI","Shell","Signal"],
+    content:`
+<h3>为什么重要</h3>
+<p>JD 说你要"<strong>亲手打造 Kimi CLI 内核</strong>"。CLI 不只是调 argparse——你需要设计整个命令行体验。</p>
+<h3>学习路径</h3>
+<ol class="step-list">
+  <li><strong>CLI 设计哲学</strong> — 研究经典 CLI 工具的设计：git（子命令分层）、kubectl（声明式 + 表格输出）、gh（交互式 + 非交互式双模式）。总结模式。</li>
+  <li><strong>Terminal 协议</strong> — ANSI escape codes（颜色/光标/清屏）、raw mode vs cooked mode、PTY（伪终端）。理解 terminal emulator 和 shell 之间的通信。</li>
+  <li><strong>Shell 集成</strong> — 自动补全（bash/zsh/fish）、PATH 管理、shell hook（<code>eval "$(kimi hook)"</code>）、环境变量传播。</li>
+  <li><strong>流式输出</strong> — 逐 token 渲染 LLM 输出、处理断线重连、进度条（多个 LLM 调用并行时的状态展示）。</li>
+  <li><strong>Signal 处理</strong> — SIGINT/SIGTERM/SIGWINCH。Ctrl+C 时优雅关闭（取消正在进行的 LLM 请求、保存状态）。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>用 Python 写一个支持子命令、自动补全、流式输出的 CLI 工具</li>
+  <li>实现 Ctrl+C 优雅退出：先取消 LLM 请求，再保存会话</li>
+  <li>研究 Claude Code / gh CLI 的源码，写一篇设计分析</li>
+</ul>
+<h3>推荐资源</h3>
+<ul>
+  <li><a href="https://clig.dev/" target="_blank">CLI Guidelines (clig.dev)</a></li>
+  <li>Rich / Textual (Python TUI 框架)</li>
+  <li>Ink (React for CLI, TypeScript)</li>
+</ul>`},
+
+  { id:"kd-p2-2", phase:2, phaseName:"CLI 与工具链", phaseTime:"第 2 个月", color:"#d29922",
+    title:"进程管理 & IPC", est:"约 1 周",
+    tags:["subprocess","IPC","Streaming","PTY"],
+    content:`
+<h3>为什么重要</h3>
+<p>Kimi CLI 需要管理子进程（沙箱中的代码执行），<strong>进程间通信是 Agent 基础设施的核心</strong>。</p>
+<h3>学习路径</h3>
+<ol class="step-list">
+  <li><strong>进程生命周期</strong> — fork/exec/spawn 三种启动方式的差异（特别是跨平台）。孤儿进程、僵尸进程的处理。进程组和 session。</li>
+  <li><strong>IPC 方式对比</strong> — pipe（单向/双向）、socket（Unix domain / TCP）、shared memory、mmap。Agent 场景下什么通信方式延迟最低？</li>
+  <li><strong>PTY 管理</strong> — 为什么终端程序需要 PTY？理解 master/slave 端。处理终端大小变化（SIGWINCH）。</li>
+  <li><strong>流式 IPC</strong> — gRPC streaming、WebSocket、SSE。Agent 调用 LLM 时如何把 token 流从子进程传到主进程再渲染到终端？</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>用 Python subprocess + PTY 实现一个交互式 shell wrapper</li>
+  <li>对比 pipe / Unix socket / TCP localhost 在同一台机器上的延迟</li>
+  <li>实现进程守护：子进程挂了自动重启，crash loop 检测</li>
+</ul>`},
+
+  { id:"kd-p3-1", phase:3, phaseName:"SDK 设计", phaseTime:"第 2-3 个月", color:"#3fb950",
+    title:"SDK 设计哲学", est:"约 2 周",
+    tags:["API Design","DX","Multi-Lang","Versioning"],
+    content:`
+<h3>为什么重要</h3>
+<p>JD 要求你打造"<strong>AI SDK 和 Agent SDK</strong>"。SDK 不是"能跑就行"——你需要为外部开发者设计接口，<strong>开发体验（DX）是产品的一部分</strong>。</p>
+<h3>学习路径</h3>
+<ol class="step-list">
+  <li><strong>API 设计原则</strong> — 一致性（命名/参数顺序/错误格式）、渐进复杂度（简单事简单做，复杂事可实现）、最少惊讶原则。</li>
+  <li><strong>SDK 的每一层</strong> — 底层（HTTP/gRPC 传输）→ 中层（请求/响应序列化、重试、超时）→ 高层（业务逻辑封装、便捷方法）。每层职责清晰。</li>
+  <li><strong>多语言 SDK 设计</strong> — 跨语言一致性 vs 语言惯用表达（idiomatic）。Python SDK 应该"Pythonic"，TS SDK 应该"TypeScriptic"。</li>
+  <li><strong>版本策略与兼容性</strong> — semver、deprecation policy、迁移指南。SDK 升级不能让用户的项目挂掉。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>为一个 REST API 设计 Python + TypeScript 双语言 SDK</li>
+  <li>写 SDK 的"5 分钟快速开始"文档——这是 JD 要求的"对文档的美感"</li>
+  <li>对比 OpenAI SDK / Anthropic SDK / Vercel AI SDK 的设计差异，写分析笔记</li>
+</ul>
+<h3>推荐资源</h3>
+<ul>
+  <li><a href="https://aip.dev/" target="_blank">Google API Improvement Proposals (AIP)</a></li>
+  <li>Stripe API 文档 — SDK 设计的黄金标准</li>
+  <li>OpenAI Python SDK / Vercel AI SDK 源码</li>
+</ul>`},
+
+  { id:"kd-p3-2", phase:3, phaseName:"SDK 设计", phaseTime:"第 2-3 个月", color:"#3fb950",
+    title:"沙箱与安全", est:"约 2 周",
+    tags:["Sandbox","gVisor","WASM","Security"],
+    content:`
+<h3>为什么重要</h3>
+<p>Agent 需要执行不可信代码（LLM 生成的代码），<strong>沙箱是 Agent 基础设施的安全底线</strong>。</p>
+<h3>沙箱方案对比</h3>
+<table>
+<tr><th>方案</th><th>隔离级别</th><th>启动速度</th><th>适用</th></tr>
+<tr><td>Docker (runc)</td><td>容器级（共享内核）</td><td>~1s</td><td>一般场景</td></tr>
+<tr><td>gVisor</td><td>进程级（用户态内核）</td><td>~200ms</td><td>多租户安全</td></tr>
+<tr><td>Firecracker</td><td>VM 级（microVM）</td><td>~125ms</td><td>强隔离</td></tr>
+<tr><td>WASM (wasmtime)</td><td>语言级沙箱</td><td>&lt;1ms</td><td>轻量脚本</td></tr>
+<tr><td>seccomp + rlimit</td><td>系统调用过滤</td><td>0</td><td>叠加层</td></tr>
+</table>
+<h3>学习路径</h3>
+<ol class="step-list">
+  <li><strong>理解攻击面</strong> — 文件系统逃逸、网络滥用（SSRF）、资源耗尽（fork bomb）、信息泄漏（/proc）。</li>
+  <li><strong>Docker 安全加固</strong> — <code>--read-only</code>、<code>--tmpfs</code>、<code>--cap-drop=ALL</code>、<code>--security-opt=no-new-privileges</code>、seccomp profile。</li>
+  <li><strong>WASM 沙箱</strong> — 用 wasmtime 在 Python 中执行用户代码。WASI 标准。冷启动速度优势。</li>
+  <li><strong>Resource Limits</strong> — CPU time、memory、disk I/O、network egress。cgroup v2 细粒度控制。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>用 Docker SDK 实现一个代码执行沙箱，加上 30 秒超时 + 128MB 内存限制</li>
+  <li>测试沙箱是否防住了：<code>os.system("rm -rf /"), while True: fork()</code></li>
+  <li>对比 Docker vs WASM 沙箱的冷启动延迟（各跑 100 次取 P50/P99）</li>
+</ul>`},
+
+  { id:"kd-p4-1", phase:4, phaseName:"Agent 运行时", phaseTime:"第 3-4 个月", color:"#58a6ff",
+    title:"Agent 运行时架构", est:"约 3 周 · 核心",
+    tags:["Runtime","State Machine","Event Loop","Tool Registry"],
+    content:`
+<h3>为什么重要</h3>
+<p>这是 Kimi CLI 的<strong>核心引擎</strong>——你需要设计一整套 Agent 运行时来驱动 LLM 完成复杂任务。</p>
+<h3>核心模块设计</h3>
+<ol class="step-list">
+  <li><strong>Event Loop</strong> — Agent 的主循环：接收任务 → 调用 LLM → 解析响应（thought/action/observation）→ 如果 tool call → 执行工具 → 把结果送回 LLM → ... → 直到任务完成或超时。</li>
+  <li><strong>State Machine</strong> — Agent 的状态：IDLE → THINKING → ACTING → WAITING_USER → ERROR → DONE。每个状态的转换条件和副作用。状态机让你能暂停/恢复/取消 Agent。</li>
+  <li><strong>Tool Registry</strong> — 工具注册、发现、Schema 校验。支持动态注册/卸载工具。工具元数据（版本、权限级别、超时）。</li>
+  <li><strong>Streaming Pipeline</strong> — LLM stream → parser（提取 thought/action）→ renderer（终端渲染）→ 如果是 action → tool executor → observation → 送回 LLM。每个环节都可能是异步的。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>设计并实现一个 Agent Runtime，支持：ReAct 循环、工具注册、流式输出、暂停/恢复</li>
+  <li>实现 Agent 会话持久化：中断后可以从断点恢复</li>
+  <li>为 Runtime 写一份架构设计文档（画架构图 + 数据流图）</li>
+</ul>
+<h3>推荐资源</h3>
+<ul>
+  <li>LangChain AgentExecutor 源码 — 看业界怎么实现的</li>
+  <li>AutoGen ConversableAgent 源码</li>
+</ul>`},
+
+  { id:"kd-p4-2", phase:4, phaseName:"Agent 运行时", phaseTime:"第 3-4 个月", color:"#58a6ff",
+    title:"Observability", est:"约 1 周",
+    tags:["Traces","Metrics","Logs","Debugging"],
+    content:`
+<h3>为什么重要</h3>
+<p>Agent 的行为是不确定的，<strong>没有可观测性你就不知道 Agent 在干什么</strong>——调试 Agent 比调试传统程序困难一个数量级。</p>
+<h3>学习路径</h3>
+<ol class="step-list">
+  <li><strong>三层可观测性</strong> — Traces（每个 Agent 步骤的完整调用链）、Metrics（token 消耗、工具调用次数、成功率、延迟分布）、Logs（LLM 原始 prompt 和 response）。</li>
+  <li><strong>Agent Trace 的特殊性</strong> — 不仅记录函数调用栈，还要记录 LLM 的"思维过程"。每个 ReAct 循环是一个 span，tool call 是子 span。</li>
+  <li><strong>Replay & Debug</strong> — 记录所有 LLM 输入/输出，支持事后回放。在某个步骤注入不同的 observation 看 Agent 会不会做不同决策。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>用 OpenTelemetry 为 Agent Runtime 加上 tracing</li>
+  <li>实现 Agent Trace Viewer：一个能可视化展示 ReAct 循环的简单页面</li>
+</ul>`},
+
+  { id:"kd-p5-1", phase:5, phaseName:"工程品味与素养", phaseTime:"持续", color:"#bc8cff",
+    title:"代码美学与重构", est:"持续",
+    tags:["Refactoring","Code Review","Testing"],
+    content:`
+<h3>为什么重要</h3>
+<p>JD 说"<strong>不满足于仅仅编写能跑的代码</strong>"——对代码美感有追求。还提到"有精心维护的、你不断觉得它变成屎山然后重构/重写了的项目"。</p>
+<h3>实践方向</h3>
+<ol class="step-list">
+  <li><strong>重构判断力</strong> — 什么时候重构？不是"代码丑就重构"，而是"当前的抽象阻碍了下一次变更"。重构的成本 vs 收益。</li>
+  <li><strong>代码审查文化</strong> — 学会写好的 PR description（Why > What > How）。学会做 Code Review：关注设计问题而非风格问题。</li>
+  <li><strong>测试哲学</strong> — 不是"覆盖率 100%"。什么该测（核心业务逻辑、边界条件、回归测试），什么不该测（getter/setter、框架代码）。</li>
+  <li><strong>文档即产品</strong> — README、API 文档、架构决策记录（ADR）。文档不是写完代码补的，是设计的一部分。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>找一个自己的老项目，进行一次彻底的重构，记录重构前后对比</li>
+  <li>给一个开源项目提 PR（修 bug 或改进文档）</li>
+  <li>写一篇技术博客，讲你重构/设计某个系统的决策过程</li>
+</ul>`},
+
+  { id:"kd-p5-2", phase:5, phaseName:"工程品味与素养", phaseTime:"持续", color:"#bc8cff",
+    title:"AI 高强度使用", est:"日常实践",
+    tags:["AI Workflow","Vibe Coding","Prompt Chain"],
+    content:`
+<h3>为什么重要</h3>
+<p>JD 说"<strong>能够用最少的精力进行任务分发和成果验收，能够判断 AI 的产出质量</strong>"。这意味着 AI 是你的"员工"，你是"管理者"。</p>
+<h3>实践方向</h3>
+<ol class="step-list">
+  <li><strong>任务分发能力</strong> — 把大任务拆成 AI 可以独立完成的小块。Spec 要清晰（输入/输出/约束）。学会判断哪些任务适合交给 AI，哪些不适合。</li>
+  <li><strong>成果验收能力</strong> — 读 AI 生成的代码不是用眼睛扫，而是：跑测试、读关键逻辑、验证边界条件、审查安全风险。建立你的验收 checklist。</li>
+  <li><strong>锐评各模型和产品</strong> — 不只是"GPT-4 比 LLaMA 好"。具体到：哪个模型在长上下文推理中更稳定？哪个模型的 tool calling 格式更可靠？哪个产品的人机协作模式更好？</li>
+  <li><strong>构建自己的 AI 工具链</strong> — 自定义 prompt 模板、常用 agent 配置、自动化脚本。让 AI 为你工作，而不是你在为 AI 工作。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>用 AI 辅助完成一个完整项目，记录你在哪些环节用了 AI、效果如何</li>
+  <li>写一篇"主流 AI 编程工具横评"（Claude Code / Cursor / Copilot / Aider）</li>
+  <li>设计一套你自己的 AI 辅助开发工作流，写下来并持续迭代</li>
+</ul>`}
+];
+
+// ── Kimi: Agent Eval ──
+const KIMI_EVAL_DATA = [
+  { id:"ke-p1-1", phase:1, phaseName:"Agent 全景认知", phaseTime:"第 1-2 周", color:"#3fb950",
+    title:"Agent 产品 Landscape", est:"约 1 周",
+    tags:["Product Mapping","竞品分析","User Journey"],
+    content:`
+<h3>为什么重要</h3>
+<p>JD 说"<strong>通过竞品体验和用户观察，探索多 Agent 协作中真正有价值的使用场景</strong>"。你需要建立对 Agent 产品的全局认知，形成自己的判断体系。</p>
+<h3>学习路径</h3>
+<ol class="step-list">
+  <li><strong>绘制 Agent 产品地图</strong> — 按类别梳理市面上的 Agent 产品：编程类（Claude Code / Cursor / Copilot / Devin / Aider）、通用助手（ChatGPT / Kimi / Claude）、垂直 Agent（客服/销售/法律）、Multi-Agent 框架（AutoGen / CrewAI / MetaGPT）。</li>
+  <li><strong>深度体验</strong> — 每个产品至少深度使用 3 小时，不是"试试就关"，而是用它完成一个真实任务。记录：什么做得好？什么让你恼火？</li>
+  <li><strong>建立分析框架</strong> — 维度：任务完成率、交互模式（对话 vs 自主 vs 混合）、错误恢复能力、学习曲线、令人惊喜的 moment、令人沮丧的 moment。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>试用至少 8 款 Agent 产品，为每款写 300 字的产品分析</li>
+  <li>画一张 Agent 产品分类地图（可以用 Figma / Excalidraw）</li>
+  <li>写一篇"我心中的理想 Agent 产品应该长什么样"</li>
+</ul>
+<h3>推荐资源</h3>
+<ul>
+  <li>Product Hunt — 搜索 "AI Agent" 看最新产品</li>
+  <li><a href="https://ossinsight.io/" target="_blank">OSS Insight</a> — 看 Agent 相关开源项目的增长趋势</li>
+  <li>Twitter/X 上的 AI 产品讨论圈</li>
+</ul>`},
+
+  { id:"ke-p1-2", phase:1, phaseName:"Agent 全景认知", phaseTime:"第 1-2 周", color:"#3fb950",
+    title:"Agent 基础概念", est:"约 1 周",
+    tags:["Architecture","Planning","Tool Use","Memory"],
+    content:`
+<h3>为什么重要</h3>
+<p>JD 说"<strong>喜欢追问'为什么'和'如果...会怎样'</strong>"。你需要理解 Agent 的内部机制，才能设计出好的评估方案。你不需要成为 Agent 开发专家，但需要知道每个模块是做什么的。</p>
+<h3>Agent 核心概念（评估视角）</h3>
+<table>
+<tr><th>模块</th><th>它做什么</th><th>评估时关注什么</th></tr>
+<tr><td>Planning</td><td>拆解任务、决定执行顺序</td><td>计划是否合理？是否有多余步骤？缺少关键步骤？</td></tr>
+<tr><td>Tool Use</td><td>调用外部工具获取信息/执行操作</td><td>选对工具了吗？参数对吗？调用时机合理吗？</td></tr>
+<tr><td>Memory</td><td>记住对话历史和关键信息</td><td>跨轮次一致性？是否遗忘关键信息？</td></tr>
+<tr><td>Self-Reflection</td><td>检查自己的输出并纠错</td><td>是否能发现并修正自己的错误？</td></tr>
+</table>
+<h3>推荐资源</h3>
+<ul>
+  <li>Lilian Weng: "LLM Powered Autonomous Agents" 博客</li>
+  <li>Andrew Ng: "AI Agentic Design Patterns" (YouTube)</li>
+  <li>论文：ReAct, AutoGen — 读摘要和核心图示即可</li>
+</ul>`},
+
+  { id:"ke-p2-1", phase:2, phaseName:"评估方法论", phaseTime:"第 3-5 周", color:"#d29922",
+    title:"Benchmark 设计原则", est:"约 2 周",
+    tags:["Metrics","Ground Truth","Bias","Reproducibility"],
+    content:`
+<h3>为什么重要</h3>
+<p>JD 说你要"<strong>参与设计面向复杂 Multi-Agent 协作场景的 Benchmark，尝试建立从'人类意图'到'系统表现'的量化路径</strong>"。这是评估工作的核心——设计一个好的 benchmark 比跑 benchmark 难 100 倍。</p>
+<h3>设计原则</h3>
+<ol class="step-list">
+  <li><strong>明确评估目标</strong> — 你在评估什么？Agent 的推理能力？工具使用能力？多轮对话一致性？先定义构念（construct），再找测量方法。</li>
+  <li><strong>Ground Truth 的设计</strong> — 什么算"正确答案"？对于开放式任务（写一段代码），ground truth 可能是多个维度的 rubric（正确性、可读性、效率）。</li>
+  <li><strong>偏差控制</strong> — 评估集是否覆盖了足够的场景？有没有 benchmark leakage（模型在训练数据中见过评估集）？不同难度级别的分布是否合理？</li>
+  <li><strong>可复现性</strong> — 别人用你的 benchmark 能复现结果吗？温度参数、prompt 版本、模型版本号——这些都要记录。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>挑一个现有 benchmark（如 SWE-bench），分析它的设计优点和缺陷</li>
+  <li>为 Agent 的 Tool Calling 能力设计一个简单的评估方案（10 个任务）</li>
+  <li>读 SWE-bench / AgentBench / GAIA 论文的评估设计部分</li>
+</ul>
+<h3>推荐资源</h3>
+<ul>
+  <li>论文：SWE-bench (Jimenez et al., 2023)</li>
+  <li>论文：AgentBench (Liu et al., 2023)</li>
+  <li>论文：GAIA (Mialon et al., 2023)</li>
+</ul>`},
+
+  { id:"ke-p2-2", phase:2, phaseName:"评估方法论", phaseTime:"第 3-5 周", color:"#d29922",
+    title:"评估指标与裁判", est:"约 2 周",
+    tags:["LLM-as-Judge","Human Eval","Auto Eval","Rubric"],
+    content:`
+<h3>为什么重要</h3>
+<p>JD 说"<strong>把重复的评估工作交给代码，让精力集中在更有价值的判断上</strong>"。你需要知道什么时候用自动评估，什么时候需要人判断。</p>
+<h3>评估方式的层次</h3>
+<ol class="step-list">
+  <li><strong>自动指标</strong> — 精确匹配（代码执行结果对比）、结构化比较（JSON schema 校验）、n-gram 相似度（BLEU/ROUGE——对 Agent 评估用处有限）。</li>
+  <li><strong>LLM-as-Judge</strong> — 用更强的模型（如 GPT-4）作为裁判。关键：prompt 设计（pairwise vs pointwise）、position bias（选项顺序影响结果）、自评偏差（模型倾向给自己的输出打高分）。</li>
+  <li><strong>人类评估</strong> — 最权威也最贵。何时需要？开放式任务、创新性评估、用户体验评估。设计 rubrics（评分标准），多评估者间一致性（inter-rater reliability）。</li>
+  <li><strong>混合策略</strong> — 自动指标初筛 → LLM-as-Judge 大规模评估 → 人类抽检校准。这是工业界的实用方案。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>用 LLM-as-Judge 评估 20 个 Agent 对话的质量，对比 LLM 评分和自己评分的一致性</li>
+  <li>设计一个 5 维度的 Agent 输出质量 rubric</li>
+  <li>研究 LMSYS Chatbot Arena 的 Elo 评分机制</li>
+</ul>`},
+
+  { id:"ke-p3-1", phase:3, phaseName:"Multi-Agent & Swarm", phaseTime:"第 6-8 周", color:"#f0883e",
+    title:"Swarm 场景发现", est:"约 2 周",
+    tags:["Scenario Mining","User Research","JTBD"],
+    content:`
+<h3>为什么重要</h3>
+<p>JD 说"<strong>探索多 Agent 协作中真正有价值的使用场景，发现'看起来酷'和'真的好用'之间的微妙差异</strong>"。这是评估工作的上游——在评估之前，你需要知道什么值得评估。</p>
+<h3>方法论</h3>
+<ol class="step-list">
+  <li><strong>场景挖掘方法</strong> — 从用户访谈出发（JTBD 框架：用户想完成什么 job？当前怎么做的？痛点在哪？）、从竞品出发（他们的用户用 Agent 做什么？）、从技术能力出发（新的 Agent 能力能解锁什么新场景？）。</li>
+  <li><strong>"酷 vs 好用"判断框架</strong> — 问自己：这个场景去掉 AI 能不能做？（如果能，AI 的增量价值是什么？）用户在一次成功的使用后，会再次回来吗？（留存 vs 尝鲜）解决的是高频痛点还是一次性需求？</li>
+  <li><strong>Swarm 特有的场景模式</strong> — 辩论（多 Agent 多角度分析同一问题）、分工协作（一个规划一个执行一个检查）、模拟（用 Agent 模拟用户/客户行为）。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>访谈 3-5 个 AI Agent 用户，记录他们的使用场景和痛点</li>
+  <li>列举 10 个"看起来很酷"但实际可能不实用的 Swarm 场景，解释为什么</li>
+  <li>列举 5 个"看起来普通"但实际可能非常有价值的 Swarm 场景，解释为什么</li>
+</ul>
+<h3>推荐资源</h3>
+<ul>
+  <li>《The Mom Test》— 用户访谈方法论</li>
+  <li>Jobs-to-be-Done 框架</li>
+</ul>`},
+
+  { id:"ke-p3-2", phase:3, phaseName:"Multi-Agent & Swarm", phaseTime:"第 6-8 周", color:"#f0883e",
+    title:"Multi-Agent 评估设计", est:"约 2 周",
+    tags:["Collaboration Metrics","Emergent Behavior","Orchestration"],
+    content:`
+<h3>为什么重要</h3>
+<p><strong>Multi-Agent 的评估比单 Agent 复杂一个数量级</strong>——你不仅要评估每个 Agent 做得好不好，还要评估它们配合得好不好。</p>
+<h3>Multi-Agent 特有的评估维度</h3>
+<ol class="step-list">
+  <li><strong>协作效率</strong> — 总消息数（多了是冗余通信、少了是信息不足）、关键信息是否被正确传递、是否有 Agent 做无用功。</li>
+  <li><strong>涌现行为</strong> — Multi-Agent 系统中可能出现设计者没预料到的行为模式（好的或坏的）。评估方案需要有"意外发现"的检测机制。</li>
+  <li><strong>鲁棒性</strong> — 如果某个 Agent 挂了/给出错误输出，整个系统会不会崩溃？评估时需要注入故障。</li>
+  <li><strong>与单 Agent 对比</strong> — 花更多 token 和时间用 Multi-Agent，到底比单 Agent 好在哪里？这是"看起来酷"和"真的好用"的分界线。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>为 AutoGen GroupChat 设计一个评估方案，包含 5 个任务 + 评估指标</li>
+  <li>对比同一个任务在单 Agent 和 Multi-Agent 下的表现差异</li>
+  <li>阅读 MetaGPT / ChatDev 论文，分析它们的评估方法</li>
+</ul>
+<h3>推荐资源</h3>
+<ul>
+  <li>论文：AutoGen / MetaGPT / ChatDev</li>
+  <li>论文：GAIA — 评估设计的方法论参考</li>
+</ul>`},
+
+  { id:"ke-p4-1", phase:4, phaseName:"自动化 & Vibe Coding", phaseTime:"第 9-12 周", color:"#58a6ff",
+    title:"Vibe Coding 实践", est:"约 2 周",
+    tags:["AI-assisted Dev","Automation","Tool Building"],
+    content:`
+<h3>为什么重要</h3>
+<p>JD 说"<strong>用 Vibe Coding 快速搭建自动化工作流——不需要是编程高手，但要有'让 Agent 为我工作'的意识</strong>"。这不是让你成为全栈工程师，而是让你能用 AI 工具快速把想法变成可运行的自动化流程。</p>
+<h3>实践路径</h3>
+<ol class="step-list">
+  <li><strong>掌握 Vibe Coding 工作流</strong> — 学会用 Claude Code / Cursor 等 AI 编程工具：描述需求 → AI 生成代码 → 你 review → 跑测试 → 迭代。关键是学会"描述需求"和"判断质量"。</li>
+  <li><strong>搭建 Eval Pipeline</strong> — 用 AI 辅助构建一个评估自动化流程：输入测试集 → 调用 Agent → 收集输出 → 运行评估指标 → 生成报告。每一步都可以让 AI 帮你写。</li>
+  <li><strong>构建你的效率工具</strong> — 比如：一键跑完所有 benchmark 并生成对比表格的脚本、自动抓取竞品产品更新的监控工具。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>用 AI 辅助从零搭建一个 Agent 评估 pipeline（输入测试用例 → 调 Agent → 评结果 → 出报告）</li>
+  <li>记录你的 Vibe Coding 工作流，分享哪些 prompt 好用、哪些不好用</li>
+</ul>`},
+
+  { id:"ke-p4-2", phase:4, phaseName:"自动化 & Vibe Coding", phaseTime:"第 9-12 周", color:"#58a6ff",
+    title:"数据分析与可视化", est:"约 1 周",
+    tags:["Pandas","Statistics","Visualization","Report"],
+    content:`
+<h3>为什么重要</h3>
+<p>评估的最终产出是数据驱动的洞察。<strong>能把评估结果讲成一个有说服力的故事</strong>，是评估实习生的核心价值体现。</p>
+<h3>学习路径</h3>
+<ol class="step-list">
+  <li><strong>基础数据分析</strong> — pandas 做数据清洗和聚合、描述性统计（均值/中位数/分位数/标准差）、显著性检验（了解 p 值的基本概念，避免误用）。</li>
+  <li><strong>可视化</strong> — 什么数据用什么图：趋势→折线图、分布→直方图/箱线图、对比→柱状图/雷达图、关系→散点图。工具：matplotlib/seaborn 或 AI 生成 HTML 图表。</li>
+  <li><strong>评估报告结构</strong> — 结论先行（推荐看哪个 Agent 更好）→ 关键发现（3-5 个 bullet）→ 详细数据（表格 + 图）→ 附录（原始数据和方法论）。</li>
+</ol>
+<h3>推荐资源</h3>
+<ul><li>《Storytelling with Data》</li><li>Kaggle 入门 Notebook（Titanic 等）学 pandas + 可视化</li></ul>`},
+
+  { id:"ke-p5-1", phase:5, phaseName:"产品感与表达", phaseTime:"持续", color:"#bc8cff",
+    title:"产品分析能力", est:"持续",
+    tags:["Product Sense","Critique","User Empathy"],
+    content:`
+<h3>为什么重要</h3>
+<p>JD 说"<strong>经常使用各类 AI 产品，能说出它们的优缺点，有自己的判断</strong>"。评估工作最终服务于产品迭代——你需要理解产品决策背后的逻辑。</p>
+<h3>培养方法</h3>
+<ol class="step-list">
+  <li><strong>每周深度体验一个新产品</strong> — 不只是"打开看看"，而是用它完成一个真实任务。记录：第一印象、Aha moment、困惑 moment、放弃 moment。</li>
+  <li><strong>写产品分析</strong> — 不只是"UI 好看/不好看"。关注：目标用户是谁？核心价值主张是什么？关键交互设计为什么这样？（逆向推理产品经理的决策）。</li>
+  <li><strong>建立追踪习惯</strong> — 关注 AI 产品圈：Hacker News、Twitter/X 上的 AI 从业者、Product Hunt、各公司官方博客。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>写一篇产品对比分析：OpenClaw vs Codex vs Claude Code</li>
+  <li>每月写一篇"AI Agent 产品观察月报"</li>
+</ul>`},
+
+  { id:"ke-p5-2", phase:5, phaseName:"产品感与表达", phaseTime:"持续", color:"#bc8cff",
+    title:"逻辑表达与 CoT", est:"持续",
+    tags:["Structured Thinking","CoT","Writing","Presentation"],
+    content:`
+<h3>为什么重要</h3>
+<p>JD 核心要求："<strong>能够讲清楚自己的分析思路（CoT），让团队成员能快速理解你的结论</strong>"。你的思考过程和你得出的结论同样重要。</p>
+<h3>培养方法</h3>
+<ol class="step-list">
+  <li><strong>结构化表达</strong> — 金字塔原理：结论先行 → 分论点 → 支撑证据。先说"我认为 X 比 Y 好"，再说"因为 A、B、C 三个原因"，最后展开每个原因。</li>
+  <li><strong>CoT 式的分析记录</strong> — 写评估报告时，不只是写"Agent A 得分 85，Agent B 得分 72"。要写："我先假设 Agent A 在长对话场景中会退化，所以我设计了 3 个长对话测试。结果显示...这让我重新思考...于是我又设计了...最终结论是..."</li>
+  <li><strong>写作即思考</strong> — 写技术博客不是"展示成果"，是"帮你理清思路"。经常写，即使没人看。</li>
+</ol>
+<h3>实践任务</h3>
+<ul class="check-list">
+  <li>写一篇"我为什么认为 X 是当前最好的 Agent 产品"的分析文章，用 CoT 方式呈现推理过程</li>
+  <li>练习把任意复杂话题用 3 句话讲清楚</li>
+</ul>
+<h3>推荐资源</h3>
+<ul><li>《金字塔原理》</li><li>Paul Graham 的博客 — 学怎么写清楚</li></ul>`}
+];
+
+// ── STATE ──
+let currentCat = 'dd';
+let currentSub = 'dev';
+let CURRENT_DATA = DD_DATA;
+
+// ── BUILD TREE ──
+function buildTree() {
+  const tree = document.getElementById('tree');
+  // Group by phase
+  const groups = {};
+  CURRENT_DATA.forEach(d => {
+    if (!groups[d.phase]) groups[d.phase] = { name:d.phaseName, time:d.phaseTime, color:d.color, items:[] };
+    groups[d.phase].items.push(d);
+  });
+
+  let html = '';
+  Object.entries(groups).forEach(([p, g]) => {
+    html += `<div class="phase-group">`;
+    html += `<button class="phase-toggle" onclick="this.closest('.phase-group').classList.toggle('collapsed')">`;
+    html += `<span class="phase-dot" style="background:${g.color}"></span>`;
+    html += `${g.name} <span style="color:var(--text-dim);font-weight:400;font-size:.82em;margin-left:6px">${g.time}</span>`;
+    html += `<span class="phase-arrow">▼</span></button>`;
+    html += `<div class="phase-items">`;
+    g.items.forEach(item => {
+      html += `<button class="leaf" data-id="${item.id}" onclick="showDetail('${item.id}')">`;
+      html += `<span class="leaf-dot"></span>${item.title}</button>`;
+    });
+    html += `</div></div>`;
+  });
+  tree.innerHTML = html;
+}
+
+// ── SHOW DETAIL ──
+function showDetail(id) {
+  const item = CURRENT_DATA.find(d => d.id === id);
+  if (!item) return;
+
+  document.getElementById('welcome').style.display = 'none';
+  const detail = document.getElementById('detail');
+  detail.style.display = 'block';
+
+  const tags = item.tags.map(t => `<span class="tag">${t}</span>`).join('');
+
+  detail.innerHTML = `
+    <div class="detail-header">
+      <div class="detail-breadcrumb" id="bc"></div>
+      <h2>${item.title}</h2>
+      <div class="tag-row">${tags}</div>
+      <span class="est">⏱ 预计学习时间：${item.est}</span>
+    </div>
+    ${item.content}
+  `;
+
+  // Breadcrumb
+  const catLabel = currentCat === 'dd' ? 'DD · Agent Intern（风控）' : 'Kimi';
+  document.getElementById('bc').innerHTML = `<span>${catLabel}</span> · ${item.phaseName}`;
+
+  document.querySelectorAll('.leaf').forEach(l => l.classList.remove('active'));
+  const leaf = document.querySelector(`.leaf[data-id="${id}"]`);
+  if (leaf) leaf.classList.add('active');
+
+  document.getElementById('main').scrollTop = 0;
+  window.location.hash = id;
+}
+
+// ── FILTER ──
+function filterTree(q) {
+  q = q.toLowerCase().trim();
+  document.querySelectorAll('.leaf').forEach(leaf => {
+    leaf.style.display = (!q || leaf.textContent.toLowerCase().includes(q)) ? '' : 'none';
+  });
+  if (q) document.querySelectorAll('.phase-group').forEach(g => g.classList.remove('collapsed'));
+}
+
+// ── CATEGORY SWITCH ──
+function switchCat(cat) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+  if (cat === 'dd') {
+    document.querySelector('.dd-tab').classList.add('active');
+    document.getElementById('subTabs').style.display = 'none';
+    document.getElementById('sidebarTitle').textContent = 'DD · AI Agent 实习生';
+    document.getElementById('sidebarSub').textContent = '风控方向 · 6 个阶段';
+    CURRENT_DATA = DD_DATA;
+  } else {
+    document.querySelector('.kimi-tab').classList.add('active');
+    document.getElementById('subTabs').style.display = 'flex';
+    document.getElementById('sidebarTitle').textContent = 'Kimi · AI Agent';
+    switchSub(currentSub); // Update sub tab and data
+  }
+  document.getElementById('welcome').style.display = 'flex';
+  document.getElementById('detail').style.display = 'none';
+  buildTree();
+  window.location.hash = '';
+}
+
+function switchSub(sub) {
+  currentSub = sub;
+  document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+  if (sub === 'dev') {
+    document.getElementById('subDev').classList.add('active');
+    document.getElementById('sidebarSub').textContent = 'Agent Dev Engineer · 5 个阶段';
+    CURRENT_DATA = KIMI_DEV_DATA;
+  } else {
+    document.getElementById('subEval').classList.add('active');
+    document.getElementById('sidebarSub').textContent = 'Agent Eval (Swarm) · 5 个阶段';
+    CURRENT_DATA = KIMI_EVAL_DATA;
+  }
+  document.getElementById('welcome').style.display = 'flex';
+  document.getElementById('detail').style.display = 'none';
+  buildTree();
+  window.location.hash = '';
+}
+
+// ── INIT ──
+buildTree();
+
+const hash = window.location.hash.slice(1);
+const allData = [...DD_DATA, ...KIMI_DEV_DATA, ...KIMI_EVAL_DATA];
+const hashItem = allData.find(d => d.id === hash);
+if (hashItem) {
+  if (hash.startsWith('dd-')) { switchCat('dd'); }
+  else if (hash.startsWith('kd-')) { switchCat('kimi'); switchSub('dev'); }
+  else if (hash.startsWith('ke-')) { switchCat('kimi'); switchSub('eval'); }
+  showDetail(hash);
+}
+
+window.addEventListener('hashchange', () => {
+  const h = window.location.hash.slice(1);
+  const hi = allData.find(d => d.id === h);
+  if (hi) {
+    if (h.startsWith('dd-')) { switchCat('dd'); }
+    else if (h.startsWith('kd-')) { switchCat('kimi'); switchSub('dev'); }
+    else if (h.startsWith('ke-')) { switchCat('kimi'); switchSub('eval'); }
+    showDetail(h);
+  }
+});
+</script>
+</body>
+</html>
